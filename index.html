@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Sayıları Karşılaştırma Testi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #2d4a2f;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px;
+            background: #2d4a2f;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chalkboard {
+            background: #2d4a2f;
+            position: relative;
+            padding: 40px 30px;
+            min-height: 500px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 10%;
+        }
+
+        .title {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .lives-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .heart {
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .heart.active {
+            color: #ff4757;
+            filter: drop-shadow(0 0 8px #ff4757);
+        }
+
+        .heart.lost {
+            color: #666;
+            transform: scale(0.8);
+        }
+
+        .question-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .question-number {
+            color: #ffd700;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 25px 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            position: relative;
+            overflow: hidden;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .option:nth-child(1) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .option:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .option:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .option:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .option:active {
+            transform: translateY(-1px);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            animation: incorrectShake 0.6s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .result-container {
+            text-align: center;
+            color: white;
+            position: relative;
+            z-index: 2;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stars {
+            font-size: 3rem;
+            margin: 20px 0;
+        }
+
+        .star {
+            color: #ffd700;
+            margin: 0 5px;
+            animation: starTwinkle 1s ease-in-out infinite alternate;
+        }
+
+        .star.empty {
+            color: #666;
+        }
+
+        @keyframes starTwinkle {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .score {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .chalkboard {
+                padding: 20px 15px;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chalkboard">
+            <div class="header">
+                <h1 class="title">4. Sınıf Sayıları Karşılaştırma Testi</h1>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="lives-container">
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                </div>
+            </div>
+
+            <div id="quiz-container">
+                <div class="question-container">
+                    <div class="question-number">Soru <span id="question-num">1</span>/12</div>
+                    <div class="question-text" id="question-text"></div>
+                    <div class="options-grid" id="options-container"></div>
+                </div>
+            </div>
+
+            <div id="result-container" class="result-container" style="display: none;">
+                <h2 class="result-title">Test Tamamlandı!</h2>
+                <div class="stars" id="stars"></div>
+                <div class="score" id="final-score"></div>
+                <button class="restart-btn" onclick="restartQuiz()">Tekrar Dene</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <script>
+        const questions = [
+            {
+                question: "Aşağıdaki sayılardan hangisi en büyüktür?",
+                options: ["4.567", "4.576", "4.657", "4.675"],
+                correct: 3
+            },
+            {
+                question: "2.345 ile 2.354 sayıları arasında kaç tane doğal sayı vardır?",
+                options: ["8", "9", "10", "7"],
+                correct: 0
+            },
+            {
+                question: "Aşağıdaki sayılardan hangisi 5.432'den küçüktür?",
+                options: ["5.433", "5.423", "5.442", "5.434"],
+                correct: 1
+            },
+            {
+                question: "En büyükten en küçüğe doğru sıralama hangisidir?",
+                options: ["7.891 > 7.819 > 7.189", "7.891 > 7.189 > 7.819", "7.819 > 7.891 > 7.189", "7.189 > 7.819 > 7.891"],
+                correct: 0
+            },
+            {
+                question: "3.456 sayısından büyük olan en küçük tam sayı hangisidir?",
+                options: ["3.457", "4", "3.500", "3.460"],
+                correct: 1
+            },
+            {
+                question: "Aşağıdaki sayılardan hangisi 6.789 ile 6.798 arasındadır?",
+                options: ["6.788", "6.799", "6.792", "6.787"],
+                correct: 2
+            },
+            {
+                question: "En küçükten en büyüğe doğru sıralama hangisidir?",
+                options: ["1.234 < 1.243 < 1.324", "1.243 < 1.234 < 1.324", "1.324 < 1.234 < 1.243", "1.234 < 1.324 < 1.243"],
+                correct: 0
+            },
+            {
+                question: "8.765 sayısından küçük olan en büyük tam sayı hangisidir?",
+                options: ["8", "9", "8.764", "8.766"],
+                correct: 0
+            },
+            {
+                question: "Aşağıdaki sayılardan hangisi diğerlerinden farklıdır?",
+                options: ["9.876", "9.867", "9.786", "9.678"],
+                correct: 3
+            },
+            {
+                question: "5.432 < ? < 5.442 eşitsizliğini sağlayan sayı hangisidir?",
+                options: ["5.431", "5.443", "5.437", "5.429"],
+                correct: 2
+            },
+            {
+                question: "Aşağıdaki sayılardan hangisi 3.789'a en yakındır?",
+                options: ["3.788", "3.791", "3.786", "3.792"],
+                correct: 0
+            },
+            {
+                question: "12.456 ile 12.465 arasında kaç tane ondalık sayı vardır?",
+                options: ["Sonsuz", "8", "9", "10"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let lives = 4;
+        let gameOver = false;
+
+        function displayQuestion() {
+            if (currentQuestion >= questions.length || lives <= 0) {
+                showResult();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            document.getElementById('question-num').textContent = currentQuestion + 1;
+            document.getElementById('question-text').textContent = question.question;
+            
+            // Update progress bar
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (gameOver) return;
+
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const isCorrect = selectedIndex === question.correct;
+
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+
+            if (isCorrect) {
+                options[selectedIndex].classList.add('correct');
+                showFeedback('Doğru! 🎉', 'correct');
+                score++;
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                showFeedback('Yanlış! 😞', 'incorrect');
+                loseLife();
+            }
+
+            setTimeout(() => {
+                if (lives > 0) {
+                    currentQuestion++;
+                    displayQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2000);
+        }
+
+        function loseLife() {
+            if (lives > 0) {
+                lives--;
+                const hearts = document.querySelectorAll('.heart');
+                hearts[lives].classList.remove('active');
+                hearts[lives].classList.add('lost');
+            }
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.classList.add('show');
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 1500);
+        }
+
+        function showResult() {
+            gameOver = true;
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+            
+            const percentage = (score / questions.length) * 100;
+            let stars = 0;
+            
+            if (percentage >= 80) stars = 3;
+            else if (percentage >= 60) stars = 2;
+            else if (percentage >= 40) stars = 1;
+            
+            const starsContainer = document.getElementById('stars');
+            starsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.className = i < stars ? 'star' : 'star empty';
+                star.textContent = '⭐';
+                starsContainer.appendChild(star);
+            }
+            
+            document.getElementById('final-score').textContent = 
+                `Skorunuz: ${score}/${questions.length} (${Math.round(percentage)}%)`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            lives = 4;
+            gameOver = false;
+            
+            // Reset hearts
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach(heart => {
+                heart.classList.add('active');
+                heart.classList.remove('lost');
+            });
+            
+            // Reset progress bar
+            document.getElementById('progress-bar').style.width = '10%';
+            
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+            
+            displayQuestion();
+        }
+
+        // Start the quiz
+        displayQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9886d506138ef4e5',t:'MTc1OTQzNTcxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
